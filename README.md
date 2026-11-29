@@ -14,6 +14,8 @@ Minulla ei ole tarkoitus antaa minkäänlaista tukea, ts. sinun pitää jo koodi
 
 # Lämpöviisas — vaihe 1: Materiaalit
 
+<img width="2115" height="862" alt="Screenshot from 2026-11-16 23-03-32" src="https://github.com/user-attachments/assets/4724fd64-e33f-4c25-9c75-0a59ec927425" />
+
 Python/Flask-sovellus asunnon pintamateriaalien, U-arvojen ja lämmitysenergian
 mallinnukseen. Tämä vaihe sisältää **Materiaalit**-välilehden; Asunnot ja
 Laskelmat tulevat myöhemmin.
@@ -86,6 +88,9 @@ paksuusero kannattaa mallintaa omaksi kerroksekseen.
 
 ## Asunnot (v2)
 
+<img width="2115" height="1025" alt="Screenshot from 2026-11-16 23-04-51" src="https://github.com/user-attachments/assets/84be8c73-80f5-49de-bc24-59af33405f30" />
+
+
 Pintamalli (`surface`, `surface_size`, `surface_part` — skeemaversio 2):
 
 - **Pinta** = valinnainen materiaali + koot (useita x·y-pari, kpl).
@@ -108,6 +113,9 @@ Pintamalli (`surface`, `surface_size`, `surface_part` — skeemaversio 2):
   ei poisteta (409). Syväkopio tekee&pintoineen itsenäisen kopion.
 
 ## Kustannukset (v3)
+
+<img width="2115" height="1244" alt="Screenshot from 2026-11-16 23-08-33" src="https://github.com/user-attachments/assets/99ab1e50-3d21-4857-b55b-51953211fa7f" />
+
 
 `cost_row`-taulu (skeemaversio 3): rivi = pinta + Keskiarvo K + COP + c/kWh.
 
