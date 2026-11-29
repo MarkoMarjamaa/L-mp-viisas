@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lämpöviisas</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Lämpöviisas</h1>
+  <nav id="tabs">
+    <button class="tab active" data-tab="materials">Materiaalit</button>
+    <button class="tab" data-tab="surfaces">Asunnot</button>
+    <button class="tab" data-tab="costs">Kustannukset</button>
+  </nav>
+</header>
+
+<main id="view-materials">
+  <div class="split">
+  <section id="list-section">
+    <div class="section-head">
+      <h2>Materiaalit</h2>
+      <button id="btn-new" class="primary">+ Uusi materiaali</button>
+    </div>
+    <table id="mat-list">
+      <thead>
+        <tr>
+          <th>Nimi</th><th>Tyyppi</th><th class="num">Hinta €/m²</th>
+          <th class="num">U W/m²K</th><th class="num">R m²K/W</th><th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p class="hint">Klikkaa materiaaliriviä muokataksesi sitä oikealla.</p>
+  </section>
+
+  <div class="splitter" title="Vedä säätääksesi leveyksiä"></div>
+
+  <section id="editor-section">
+    <p id="editor-empty" class="hint big">Valitse materiaali vasemman puolen listasta
+      muokataksesi sitä tässä.</p>
+    <div id="editor-body" hidden>
+    <div class="section-head"><h2 id="ed-title">Editointi</h2></div>
+    <div class="toolbar">
+      <button id="btn-save" class="primary">Tallenna</button>
+      <button id="btn-copy">Kopioi</button>
+      <button id="btn-convert" title="Muuntaa osamateriaaleja sisältäväksi">Muunna osamateriaalimateriaaliksi</button>
+      <button id="btn-delete" class="danger">Poista</button>
+      <button id="btn-close">Sulje</button>
+    </div>
+
+    <div id="derived-box">
+      <span>Hinta <b id="d-price">–</b> €/m²</span>
+      <span>U <b id="d-u">–</b> W/m²K</span>
+      <span>R<sub>T</sub> <b id="d-r">–</b> m²K/W</span>
+      <span id="d-ratio-wrap">R′/R″ <b id="d-ratio">–</b></span>
+    </div>
+    <ul id="warnings"></ul>
+
+    <div class="grid2">
+      <fieldset id="fs-basic">
+        <legend>Perustiedot</legend>
+        <label>Nimi <input id="f-name" type="text"></label>
+        <label>Huomautus <input id="f-notes" type="text"></label>
+      </fieldset>
+
+      <fieldset id="fs-simple">
+        <legend>Hinta</legend>
+        <label>Hinta/m² (€) <input id="f-price-m2" type="number" step="0.01" min="0"></label>
+        <label>Hinta/kpl (€) <input id="f-price-kpl" type="number" step="0.01" min="0"></label>
+        <label>m²/kpl <input id="f-m2-kpl" type="number" step="0.01" min="0"></label>
+        <p class="hint">Jos hinta/kpl tai m²/kpl on täytetty, Hinta/m² lasketaan automaattisesti
+          (haalistuu). Palauta editoitavaksi tyhjentämällä molemmat.</p>
+
+        <legend class="sub">Lämmönläpäisy (yksinkertainen)</legend>
+        <label>U-arvo suoraan (W/m²K) <input id="f-u-direct" type="number" step="0.001" min="0"></label>
+        <label>λ W/mK <input id="f-lambda" type="number" step="0.001" min="0"></label>
+        <label>Paksuus (mm) <input id="f-thickness" type="number" step="1" min="0"></label>
+        <p class="hint">Jos λ ja paksuus on täytetty, U-arvo lasketaan automaattisesti (U = λ/d).</p>
+      </fieldset>
+
+      <fieldset id="fs-composite" hidden>
+        <legend>Yhdistelmä: kerrokset ja osamateriaalit</legend>
+        <p class="hint">Sama kerrosnumero = osamateriaalit <b>rinnakkain</b> (osuuksien summa 1).
+          Eri kerrosnumerot = <b>peräkkäin</b> lämmövirran suunnassa.
+          U lasketaan Ym-oppaan / SFS-EN ISO 6946 mukaisesti
+          (RT = (R′<sub>T</sub>+R″<sub>T</sub>)/2).</p>
+        <div class="surface-res">
+          <label>Rsi sisäpinta (m²K/W)
+            <input id="f-rsi" type="number" step="0.01" min="0"
+              title="Pintavastus, Ym-opas luku 4 / taulukko 2: 0,10 ylöspäin, 0,13 vaakasuora, 0,17 alaspäin.
+Ei ole materiaali vaan ilman rajakerros; lisätään kaavaan RT = Rsi + ΣR + Rse."></label>
+          <label>Rse ulkopinta (m²K/W)
+            <input id="f-rse" type="number" step="0.01" min="0"
+              title="Pintavastus, Ym-opas taulukko 2: 0,04 kaikkiin suuntiin.
+Hyvin tuuletetun ilmaraon ulkopuolella voidaan käyttää Rsi-arvoa."></label>
+        </div>
+        <p class="hint">Pintavastukset eivät ole materiaaleja (Ym-opas luku 4, taulukko 2);
+          tyhjät = oletus 0,13 / 0,04. Huom: ODS-taulukon "W/m2K"-sarake piti sisällään
+          R-arvoja m²K/W — myös Ulkopinta 0,03 ja sisäpinta 0,14.</p>
+        <table id="comp-table">
+          <thead><tr><th>Kerros</th><th>Osamateriaali</th><th class="num">Osuus</th>
+            <th class="num">Hinta €/m²</th><th class="num">U W/m²K</th><th></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr class="add-comp">
+            <td><input id="add-layer" type="number" value="1" min="1"></td>
+            <td><select id="add-child"></select></td>
+            <td><input id="add-share" type="number" value="1" step="0.05" min="0.01" max="1"></td>
+            <td></td><td></td>
+            <td><button id="btn-add-comp">Lisää</button></td>
+          </tr></tfoot>
+        </table>
+      </fieldset>
+    </div>
+    </div><!-- /editor-body -->
+  </section>
+  </div><!-- /split -->
+</main>
+
+<main id="view-surfaces" hidden>
+  <div class="split">
+  <section id="ss-list-section">
+    <div class="section-head">
+      <h2>Pinnat ja asunnot</h2>
+      <button id="btn-new-surface" class="primary">+ Uusi pinta</button>
+    </div>
+    <table id="surface-list">
+      <thead>
+        <tr><th>Nimi</th><th>Materiaali</th><th class="num">Ala m²</th>
+          <th class="num">Häviö W/K</th><th class="num">U W/m²K</th>
+          <th class="num">Hinta €</th><th></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p class="hint">Pinta = materiaali + koot (x·y, kpl). Ilman materiaalia oleva pinta on
+      kokoelma (esim. talo) tai version +/−-lasku.</p>
+  </section>
+
+  <div class="splitter" title="Vedä säätääksesi leveyksiä"></div>
+
+  <section id="surface-editor-section">
+    <p id="surface-editor-empty" class="hint big">Valitse pinta vasemman puolen listasta
+      muokataksesi sitä tässä.</p>
+    <div id="surface-editor-body" hidden>
+      <div class="section-head"><h2 id="se-title">Pinnan editointi</h2></div>
+      <div class="toolbar">
+        <button id="btn-se-save" class="primary">Tallenna</button>
+        <button id="btn-se-copy">Kopioi</button>
+        <button id="btn-se-delete" class="danger">Poista</button>
+        <button id="btn-se-close">Sulje</button>
+      </div>
+
+      <div id="se-calc-box">
+        <span>Pinta-ala <b id="sc-area">–</b> m²</span>
+        <span>materiaalikerros <b id="sc-mat-area">–</b> m²</span>
+        <span>Häviö <b id="sc-loss">–</b> W/K</span>
+        <span>U <b id="sc-u">–</b> W/m²K</span>
+        <span>Hinta <b id="sc-cost">–</b> €</span>
+      </div>
+      <ul id="se-warnings"></ul>
+
+      <div class="grid2">
+        <fieldset>
+          <legend>Perustiedot</legend>
+          <label>Nimi <input id="se-name" type="text"></label>
+          <label>Materiaali <select id="se-material"></select></label>
+          <label>Huomautus <input id="se-notes" type="text"></label>
+          <p class="hint">Ilman materiaalia = kokoava pinta (talo, versio).</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Koot (x · y, kpl)</legend>
+          <table id="size-table">
+            <thead><tr><th>x (m)</th><th>y (m)</th><th class="num">kpl</th>
+              <th class="num">ala m²</th><th></th></tr></thead>
+            <tbody></tbody>
+            <tfoot><tr class="add-comp">
+              <td><input id="add-x" type="number" step="0.01" min="0" placeholder="x"></td>
+              <td><input id="add-y" type="number" step="0.01" min="0" placeholder="y"></td>
+              <td><input id="add-kpl" type="number" value="1" min="1"></td>
+              <td></td>
+              <td><button id="btn-add-size">Lisää</button></td>
+            </tr></tfoot>
+          </table>
+        </fieldset>
+      </div>
+
+      <fieldset>
+        <legend>Alapinnat</legend>
+        <p class="hint">Materiaalipinnasta (esim. ulkoseinä) alapintojen ala vähennetään
+          automaattisesti pääpinnan materiaalista. Kerroksen jälkeen ei lasketa enää
+          U-arvoilla eikä €/m²:lla, vaan m² × W/m²K = <b>W/K</b> ja m² × €/m² = <b>€</b>,
+          joita summataan ja vähennetään. U on vain esitysmuoto (W/K ÷ m²).
+          Kokoavalla pinnalla (talo/versio) etumerkki + lisää ja − vähentää:
+          version teko = + talo, − vanha ikkuna, + uusi ikkuna.</p>
+        <table id="part-table">
+          <thead><tr><th>Etumerkki</th><th>Alapinta</th><th class="num">ala m²</th>
+            <th class="num">W/K</th><th class="num">€</th><th></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr class="add-comp">
+            <td><select id="add-part-sign">
+              <option value="1">+ lisää</option>
+              <option value="-1">− vähentää</option>
+            </select></td>
+            <td><select id="add-part-child"></select></td>
+            <td></td><td></td><td></td>
+            <td><button id="btn-add-part">Lisää</button></td>
+          </tr></tfoot>
+        </table>
+      </fieldset>
+    </div><!-- /surface-editor-body -->
+  </section>
+  </div><!-- /split surfaces -->
+</main>
+
+<main id="view-costs" hidden>
+  <section id="costs-section">
+    <div class="section-head">
+      <h2>Kustannukset</h2>
+    </div>
+    <table id="cost-table">
+      <thead><tr>
+        <th title="Valitse vertailuun"><input type="checkbox" id="cost-check-all"></th>
+        <th>Pinta</th><th class="num">Keskiarvo K</th><th class="num">COP</th>
+        <th class="num">c/kWh</th>
+        <th class="num">W/K</th><th class="num">Lämpöhukka W</th>
+        <th class="num">Lämmityslämpö W</th><th class="num">kWh/a</th>
+        <th class="num">Sähkö €/a</th><th class="num">Hankinta €</th><th></th>
+      </tr></thead>
+      <tbody></tbody>
+      <tfoot><tr class="add-comp">
+        <td></td>
+        <td><select id="add-cost-surface"></select></td>
+        <td><input id="add-cost-k" type="number" step="0.1" min="0" value="0"></td>
+        <td><input id="add-cost-cop" type="number" step="0.1" min="0" value="1"></td>
+        <td><input id="add-cost-c" type="number" step="0.01" min="0" value="0"></td>
+        <td></td><td></td><td></td><td></td><td></td><td></td>
+        <td><button id="btn-add-cost">Lisää rivi</button></td>
+      </tr></tfoot>
+    </table>
+    <p class="hint"><b>Keskiarvo K</b> = sijainnin vuosikeskiarvoinen lämpötilaero
+      (esim. asteluku ÷ 365). <b>COP</b> = lämpöpumpun lämpökerroin (1 = suorasähkö).
+      <b>c/kWh</b> = sähkön ja siirron yhteishinta sentteinä.
+      Laskukaavat: lämpöhukka W = K × W/K · lämmityslämpö W = lämpöhukka ÷ COP ·
+      kWh/a = W × 8760 ÷ 1000 · sähkö €/a = kWh/a × c/kWh ÷ 100.
+      Hankinta € = pinnan laskennallinen kokonaiskustannus (investointi).</p>
+
+    <div class="section-head" style="margin-top:1rem">
+      <h2>Kustannusvertailu</h2>
+      <label>Vuodet <input id="cost-years" type="number" value="10" min="1" max="60"
+        style="width:5em"></label>
+    </div>
+    <p class="hint">Valitse riveistä checkboxilla ne, jotka haluat käyrille.
+      Käyrä = hankintahinta + vuodet × sähkön vuosihinta. Kuva skaalautuu
+      automaattisesti käyrien mukaan.</p>
+    <div id="cost-chart"></div>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
