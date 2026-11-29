@@ -1,3 +1,15 @@
+# Lämpöviisas — vaihe 0: Mikä, miksi
+Tällä ohjelmalla laskin oman taloni lämpöhäviön. Tällä voi myös tehdä yksinkertaisia hintavertailuja milloin jokin kalliimpi paremmin eristävä materiaali maksaa itsensä takaisin. 
+
+Tärkein on silti saatava lämpöhukka/C eli kuinka paljon talosi häviää lämpöenergiaa per lämpötilaero ulkoilmaan. Tein itse lopulliset laskelmat sillä. 
+Hain Ilmatieteenlaitokselta lämmitytarveluvun ja käytin sitä. Keskiarvo K on siis lämmitystarveluku päivittäisenä keskiarvona. Se mitä itse tein: käytin omaa mittaria, loin sillä oman lämmitystarvelukufunktion. Ilmatieteenlaitoksen luku käyttää tavoitelämpötilana +17C, koska oletus on että ihmiset tuottavat lopun, jos sisälämpötila +20C. Muutin oman funktion käyttämään +18C, koska se vastasi paremmin kesäkuukausien lämmitystä. Tuo ero voi johtua korkeammasta sisälämpötilasta tai suuremmasta pinta-alasta/asukas. 
+
+Anthropicin Claudelta kysyin sitten arvion ilmanvaihdon osuudesta ja se antoi arvion 150m2 talolle 62W/K. Tein tuolle vielä painovoimaisen ilmanvaihdon korjauksen missä kesällä kerroin on 0,5 ja talvella 1,5. Luvuthan ovat toki aika paljon hatusta vedettyjä, mutta näitä minulla ei ole mahdollisuutta mitata. 
+
+Tämän kaiken kun sitten vein lopulliseen funktioon, jolle olin syöttänyt neljän vuoden ajalta oman lämmitystarvelukuni, niin vastaavus todellisen kulutuksen kanssa olikin jo hyvin lähellä. Etenkin <400kWh/päivässä oli 1:1, sen jälkeen alkoi maalämpökoneen tehokerroin laskea, ja tuolloin pystyin myös tarkemmin arvioimaan miten tehokerroin käyttäytyi talvella. Keskiarvo oli n.3 mutta talvipakkasilla laski arvoon 2. 
+
+Tärkein tässä oli että sain mitatut kulutusarvot liitettyä teoreettisiin laskelmiin talon pintojen U-arvoista, jolloin voi tarpeen mukaan paremmin taloudellisesti perustella korjausten yhteydessä tehtäviä materiaalivalintoja. 
+
 # Lämpöviisas — vaihe 1: Materiaalit
 
 Python/Flask-sovellus asunnon pintamateriaalien, U-arvojen ja lämmitysenergian
