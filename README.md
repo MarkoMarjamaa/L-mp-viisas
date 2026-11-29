@@ -10,6 +10,8 @@ Tämän kaiken kun sitten vein lopulliseen funktioon, jolle olin syöttänyt nel
 
 Tärkein tässä oli että sain mitatut kulutusarvot liitettyä teoreettisiin laskelmiin talon pintojen U-arvoista, jolloin voi tarpeen mukaan paremmin taloudellisesti perustella korjausten yhteydessä tehtäviä materiaalivalintoja. 
 
+Minulla ei ole tarkoitus antaa minkäänlaista tukea, ts. sinun pitää jo koodista ymmärtää miten tämä asennetaan. Mitään päivityksiäkään tuskin on tulossa. Sain jo omat laskelmani tehtyä. Jätin oman tietokantani mukaan niin näet miten mallinsin talon. 
+
 # Lämpöviisas — vaihe 1: Materiaalit
 
 Python/Flask-sovellus asunnon pintamateriaalien, U-arvojen ja lämmitysenergian
